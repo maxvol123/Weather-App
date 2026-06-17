@@ -28,7 +28,7 @@ Get a free API key at https://openweathermap.org/api
 Run:
 
 ```bash
-npx ts-node index.ts
+npx ts-node app.ts
 ```
 
 ## Usage
@@ -41,6 +41,9 @@ const london = await explorer.getWeather("London");
 
 // Multiple cities in parallel
 const cities = await explorer.getMany(["London", "Paris", "Tokyo"]);
+
+// 5 days forecast
+const forecast = await explorer.getFiveDaysForecast("London")
 
 // Check history
 console.log(explorer.getHistory());

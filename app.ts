@@ -32,6 +32,32 @@ interface HistoryEntry {
     fromCache: boolean
     date: Date
 }
+interface ForecastItem {
+    dt: number;
+    dt_txt: string;
+    main: {
+        temp: number;
+        feels_like: number;
+        humidity: number;
+    };
+    weather: [{
+        main: string;
+        description: string;
+    }];
+    wind: {
+        speed: number;
+    };
+    clouds: {
+        all: number;
+    };
+}
+interface ForecastResponse {
+    list: ForecastItem[];
+    city: {
+        name: string;
+        country: string;
+    };
+}
 function handleError(data:HandleError):null {
     console.error(`Error in ${data.title} `, data.error)
     return null
@@ -104,6 +130,27 @@ class WeatherExplorer{
     clearCache(){
         this.weatherCache.clear()
     }
+    private async fetchFiveDaysForecast (data: GeocodingRes): Promise<ForecastResponse | null> {
+        try {
+            const response = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${data.lat}&lon=${data.lon}&units=metric&lang=en&appid=${this.apiKey}`)
+            if (response.ok) {
+                const result: ForecastResponse = await response.json()
+                return result
+            }else{
+                return handleError({title: "fetchFiveDaysForecast response not ok"})
+            }
+        } catch (error) {
+            return handleError({title: "5 Days forecast try/catch error", error: error})
+        }
+    }
+    async getFiveDaysForecast(cityName: string): Promise<ForecastResponse | null>  {
+        const coordinates = await this.getCoordinates(cityName)
+        if (coordinates === null) {
+            return null
+        }
+        return this.fetchFiveDaysForecast(coordinates)
+    }
     }
 const explorer = new WeatherExplorer
 await explorer.getWeather("London")
+await explorer.getFiveDaysForecast("London")
